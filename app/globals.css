@@ -1,26 +1,48 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+body {
+  font-family: "Inter", sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Animasi transisi halaman */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.page-transition {
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+/* === TAMBAHKAN STYLE DI BAWAH INI === */
+
+/* Style dasar untuk link di sidebar */
+.sidebar-link {
+  color: #4a5568; /* Warna teks abu-abu (text-gray-700) */
+  font-weight: 500; /* Medium weight (font-medium) */
+  transition: all 0.2s ease-in-out; /* Transisi halus */
+}
+
+/* Style saat kursor mouse di atas link */
+.sidebar-link:hover {
+  background-color: #f7fafc; /* Latar belakang abu-abu sangat muda (bg-gray-50) */
+  color: #1a202c; /* Warna teks lebih gelap (text-gray-900) */
+}
+
+/* Style untuk link yang sedang aktif */
+.sidebar-link.active {
+  background-color: #f7fafc; /* Latar belakang abu-abu sangat muda (bg-gray-50) */
+  color: #1a202c; /* Warna teks lebih gelap (text-gray-900) */
+  font-weight: 600; /* Sedikit lebih tebal (font-semibold) */
+}
+
+/* Style untuk ikon SVG di dalam link yang aktif */
+.sidebar-link.active svg {
+  color: #2d3748; /* Warna ikon lebih gelap (text-gray-800) */
 }
