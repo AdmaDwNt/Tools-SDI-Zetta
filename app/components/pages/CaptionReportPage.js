@@ -3,15 +3,10 @@
  * File: /app/components/pages/CaptionReportPage.js
  * ================================================================================================
  *
- * Ini adalah implementasi penuh dari halaman Caption Report.
- *
- * Fitur Utama:
- * 1.  Semua input form dikelola oleh state (`useState`).
- * 2.  Output caption (Lama & Baru) akan diperbarui secara otomatis setiap kali ada
- * perubahan pada input, berkat `useEffect`.
- * 3.  Logika parsing data pelanggan untuk mengambil nama dan ID.
- * 4.  Tombol "Hapus" untuk mereset semua form.
- * 5.  Tombol "COPY" untuk setiap hasil caption.
+ * REVISI:
+ * 1. Mengembalikan fungsionalitas asli dari Caption Report.
+ * 2. Menambahkan fungsi saveActivityToDb untuk mengirim log aktivitas ke database.
+ * 3. Memanggil fungsi tersebut setiap kali tombol COPY ditekan.
  *
  */
 
@@ -24,6 +19,9 @@ const CaptionReportPage = () => {
   const [ontTypeBaru, setOntTypeBaru] = useState("ONT Dual Band - F670L");
   const [snLama, setSnLama] = useState("");
   const [snBaru, setSnBaru] = useState("");
+
+  // State untuk data pelanggan yang sudah diparsing
+  const [parsedCustomer, setParsedCustomer] = useState({ id: "", name: "" });
 
   // State untuk hasil output caption
   const [captionLama, setCaptionLama] = useState("");
@@ -39,22 +37,55 @@ Dimas Duwianto
 Status Layanan
        AKTIF`;
 
-  // Fungsi untuk menampilkan toast
   const showToast = (message) => {
     setToast({ show: true, message });
     setTimeout(() => setToast({ show: false, message: "" }), 2500);
   };
 
-  // Fungsi untuk menyalin teks ke clipboard
+  // --- FUNGSI BARU UNTUK SIMPAN KE DATABASE ---
+  const saveActivityToDb = async (tool, output) => {
+    if (!output || !parsedCustomer.id) return;
+
+    try {
+      const response = await fetch("/api/logs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          toolUsed: tool,
+          rawData: `Data Pelanggan:\n${customerData}\nSN Lama: ${snLama}\nSN Baru: ${snBaru}`,
+          generatedOutput: output,
+          customerName: parsedCustomer.name,
+          customerId: parsedCustomer.id,
+        }),
+      });
+      if (!response.ok) {
+        throw new Error("Gagal menyimpan aktivitas ke database");
+      }
+      console.log(`Aktivitas untuk ${tool} berhasil disimpan.`);
+    } catch (error) {
+      console.error(error);
+      showToast("Gagal menyimpan riwayat aktivitas.");
+    }
+  };
+
   const copyToClipboard = (text, label) => {
-    if (!text || text.trim() === "") {
-      showToast(`Tidak ada data untuk disalin.`);
+    if (
+      !text ||
+      text.trim() === "" ||
+      !parsedCustomer.id ||
+      (!snLama.trim() && !snBaru.trim())
+    ) {
+      showToast(`Data pelanggan dan setidaknya satu SN wajib diisi.`);
       return;
     }
     navigator.clipboard
       .writeText(text)
       .then(() => {
         showToast(`${label} berhasil disalin!`);
+        // Hanya simpan jika text yang disalin bukan placeholder
+        if (text.includes(parsedCustomer.id)) {
+          saveActivityToDb(label, text);
+        }
       })
       .catch((err) => {
         console.error("Gagal menyalin:", err);
@@ -62,7 +93,6 @@ Status Layanan
       });
   };
 
-  // useEffect akan berjalan setiap kali ada perubahan pada input
   useEffect(() => {
     const lines = customerData.split("\n");
     let id = "",
@@ -74,13 +104,19 @@ Status Layanan
         name = lines[++i]?.trim() || "";
     }
 
+    setParsedCustomer({ id, name });
+
     const customerInfo = name && id ? `an ${name} (${id})` : "";
 
-    setCaptionLama(`SN Modem lama: ${snLama} ${customerInfo}`);
-    setCaptionBaru(`SN Modem baru: ${snBaru} ${customerInfo}`);
+    // Hanya generate caption jika ada SN yang diisi
+    setCaptionLama(
+      snLama.trim() ? `SN Modem lama: ${snLama.trim()} ${customerInfo}` : ""
+    );
+    setCaptionBaru(
+      snBaru.trim() ? `SN Modem baru: ${snBaru.trim()} ${customerInfo}` : ""
+    );
   }, [customerData, snLama, snBaru]);
 
-  // Fungsi untuk membersihkan semua form
   const handleClear = () => {
     setCustomerData("");
     setOntTypeLama("ONT ZTE - F660 V9");
@@ -97,7 +133,6 @@ Status Layanan
           Report | Admin-Procure-Technical-JATIM
         </h2>
       </header>
-
       <div className="flex-1 p-6 overflow-y-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Kolom Input */}

@@ -3,10 +3,8 @@
  * File: /app/components/pages/ReportMaterialPage.js
  * ================================================================================================
  *
- * REVISI FINAL:
- * 1.  Format output report diubah sesuai permintaan baru.
- * 2.  Ikon hapus (trash can) ditambahkan di setiap item pada daftar material.
- * 3.  Fungsi untuk menghapus item individual dari daftar ditambahkan.
+ * REVISI:
+ * - Terhubung ke database untuk menyimpan log aktivitas setiap kali laporan dibuat.
  *
  */
 
@@ -38,7 +36,39 @@ Status Layanan
     setTimeout(() => setToast({ show: false, message: "" }), 2500);
   };
 
-  // Fungsi untuk menyalin teks ke clipboard
+  // === FUNGSI BARU UNTUK SIMPAN KE DATABASE ===
+  const saveActivityToDb = async (reportText) => {
+    const firstMaterial = materialList[0];
+    if (!firstMaterial) return; // Jangan simpan jika tidak ada data
+
+    try {
+      const response = await fetch("/api/logs", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          toolUsed: "Report Material",
+          generatedOutput: reportText,
+          customerName: firstMaterial.customerName,
+          customerId: firstMaterial.customerId,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Gagal menyimpan log ke database");
+      }
+
+      console.log("Laporan material berhasil disimpan ke DB.");
+      // Opsi: Tampilkan notifikasi sukses jika Anda mau
+      // showToast("Riwayat laporan berhasil disimpan.");
+    } catch (error) {
+      console.error(error);
+      showToast("Gagal menyimpan riwayat laporan.");
+    }
+  };
+  // ===========================================
+
   const copyToClipboard = (text, label) => {
     if (!text || text.trim() === "") {
       showToast(`Tidak ada data untuk disalin.`);
@@ -55,7 +85,6 @@ Status Layanan
       });
   };
 
-  // Fungsi untuk parsing nama dan ID dari data pelanggan
   const parseCustomer = (text) => {
     const lines = text.split("\n");
     let id = "",
@@ -69,7 +98,6 @@ Status Layanan
     return { id, name };
   };
 
-  // Fungsi untuk menambahkan material ke dalam daftar
   const handleAddMaterial = () => {
     if (!customerData.trim() || !serialNumber.trim()) {
       showToast("Data Pelanggan dan Serial Number wajib diisi.");
@@ -83,7 +111,7 @@ Status Layanan
     }
 
     const newMaterial = {
-      id: Date.now(), // Unique key
+      id: Date.now(),
       customerName: customer.name,
       customerId: customer.id,
       ontType: ontType,
@@ -96,7 +124,6 @@ Status Layanan
     showToast(`Material untuk ${customer.name} berhasil ditambahkan.`);
   };
 
-  // REVISI: Fungsi untuk menghapus item dari daftar
   const handleDeleteMaterial = (idToDelete) => {
     setMaterialList((prevList) =>
       prevList.filter((item) => item.id !== idToDelete)
@@ -104,7 +131,7 @@ Status Layanan
     showToast("Item berhasil dihapus.");
   };
 
-  // REVISI: Fungsi untuk membuat laporan dengan format baru
+  // === FUNGSI INI DIMODIFIKASI ===
   const handleGenerateReport = () => {
     if (materialList.length === 0) {
       showToast("Tidak ada material untuk dilaporkan.");
@@ -127,7 +154,11 @@ Status Layanan
     const fullReport = header + body;
     setReportOutput(fullReport);
     copyToClipboard(fullReport, "Laporan");
+
+    // Panggil fungsi simpan ke DB setelah generate
+    saveActivityToDb(fullReport);
   };
+  // ==============================
 
   return (
     <>
@@ -214,7 +245,6 @@ Status Layanan
                   </p>
                 ) : (
                   materialList.map((item) => (
-                    // REVISI: Tampilan daftar item diperbarui dengan tombol hapus
                     <div
                       key={item.id}
                       className="bg-gray-50 p-3 rounded-md border flex justify-between items-center text-sm"

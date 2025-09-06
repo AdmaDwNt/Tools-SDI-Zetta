@@ -1,13 +1,4 @@
-/*
- * ================================================================================================
- * File: /app/components/pages/FormatPelangganPage.js
- * ================================================================================================
- *
- * REVISI FINAL:
- * 1.  Menggabungkan semua revisi fungsional (email, telepon, follow-up).
- * 2.  Mengimplementasikan styling UI baru dengan dukungan Dark Mode.
- *
- */
+// File: app/components/pages/FormatPelangganPage.js
 
 import { useState, useEffect } from "react";
 
@@ -56,6 +47,30 @@ No Telepon Rumah
     setTimeout(() => setToast({ show: false, message: "" }), 2500);
   };
 
+  const saveActivityToDb = async (tool, output) => {
+    if (!outputData.id) return;
+    try {
+      const response = await fetch("/api/logs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          toolUsed: tool,
+          rawData: inputText,
+          generatedOutput: output,
+          customerName: outputData.nama,
+          customerId: outputData.id,
+        }),
+      });
+      if (!response.ok) {
+        throw new Error("Gagal menyimpan aktivitas ke database");
+      }
+      console.log(`Aktivitas untuk ${tool} berhasil disimpan.`);
+    } catch (error) {
+      console.error(error);
+      showToast("Gagal menyimpan riwayat aktivitas.");
+    }
+  };
+
   const copyToClipboard = (text, label) => {
     if (!text || text.trim() === "") {
       showToast(`Tidak ada data untuk disalin.`);
@@ -65,6 +80,11 @@ No Telepon Rumah
       .writeText(text)
       .then(() => {
         showToast(`${label} berhasil disalin!`);
+        if (label === "Semua Data") {
+          saveActivityToDb("Format Pelanggan - Semua Data", text);
+        } else if (label === "Data Follow Up") {
+          saveActivityToDb("Format Pelanggan - Follow Up", text);
+        }
       })
       .catch((err) => {
         console.error("Gagal menyalin:", err);
@@ -151,7 +171,6 @@ No Telepon Rumah
           Format Data Pelanggan
         </h2>
       </header>
-
       <div className="flex-1 p-6 overflow-y-auto">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 flex flex-col lg:col-span-1">
@@ -175,7 +194,6 @@ No Telepon Rumah
               Hapus
             </button>
           </div>
-
           <div className="space-y-6 lg:col-span-1">
             <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
               <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">
@@ -273,7 +291,6 @@ No Telepon Rumah
               </div>
             </div>
           </div>
-
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 flex flex-col lg:col-span-1">
             <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">
               Hasil Format All
@@ -294,7 +311,6 @@ No Telepon Rumah
             </div>
           </div>
         </div>
-
         <div className="mt-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-4">
             Format Data Follow Up
@@ -332,7 +348,6 @@ No Telepon Rumah
           </button>
         </div>
       </div>
-
       <div
         id="toast"
         className={`fixed bottom-5 right-5 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 py-2.5 px-5 rounded-lg shadow-xl flex items-center gap-3 transition-all duration-300 ease-in-out ${

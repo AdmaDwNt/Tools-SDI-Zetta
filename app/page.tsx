@@ -1,15 +1,24 @@
+// File: app/page.tsx
+
 "use client";
 
-import { useState } from "react";
+import { useState, ReactNode } from "react";
 import Image from "next/image";
 
-// Impor semua komponen halaman yang sudah dipisah
-import DashboardPage from "./components/pages/DashboardPage";
-import FormatPelangganPage from "./components/pages/FormatPelangganPage";
-import AsfGeneratorPage from "./components/pages/AsfGeneratorPage";
-import ReportMaterialPage from "./components/pages/ReportMaterialPage";
-import CaptionReportPage from "./components/pages/CaptionReportPage";
-import PengaturanPage from "./components/pages/PengaturanPage";
+// Impor semua komponen halaman
+import DashboardPage from "@/app/components/pages/DashboardPage";
+import FormatPelangganPage from "@/app/components/pages/FormatPelangganPage";
+import AsfGeneratorPage from "@/app/components/pages/AsfGeneratorPage";
+import ReportMaterialPage from "@/app/components/pages/ReportMaterialPage";
+import CaptionReportPage from "@/app/components/pages/CaptionReportPage";
+import PengaturanPage from "@/app/components/pages/PengaturanPage";
+import ProvisioningReportPage from "@/app/components/pages/ProvisioningReportPage";
+import DismantleTemplatePage from "@/app/components/pages/DismantleTemplatePage";
+import MaintenanceTemplatePage from "@/app/components/pages/MaintenanceTemplatePage";
+import DinasLuarPage from "@/app/components/pages/DinasLuarPage";
+// --- TAMBAHKAN IMPOR BARU DI SINI ---
+import AsfTemplatePage from "@/app/components/pages/AsfTemplatePage";
+import SpkTemplatePage from "@/app/components/pages/SpkTemplatePage";
 
 // Komponen Ikon sederhana untuk placeholder
 const SearchIcon = () => (
@@ -29,10 +38,16 @@ const SearchIcon = () => (
   </svg>
 );
 
+interface SidebarLinkProps {
+  pageId: string;
+  title: string;
+  children: ReactNode;
+}
+
 export default function Home() {
   const [activePage, setActivePage] = useState("dashboard");
 
-  const SidebarLink = ({ pageId, title, children }) => (
+  const SidebarLink = ({ pageId, title, children }: SidebarLinkProps) => (
     <a
       href={`#${pageId}`}
       onClick={(e) => {
@@ -51,7 +66,7 @@ export default function Home() {
   const renderPage = () => {
     switch (activePage) {
       case "dashboard":
-        return <DashboardPage />;
+        return <DashboardPage setActivePage={setActivePage} />;
       case "format-pelanggan":
         return <FormatPelangganPage />;
       case "asf-generator":
@@ -60,10 +75,23 @@ export default function Home() {
         return <ReportMaterialPage />;
       case "caption-report":
         return <CaptionReportPage />;
+      case "provisioning-report":
+        return <ProvisioningReportPage />;
+      case "dismantle-template":
+        return <DismantleTemplatePage />;
+      case "maintenance-template":
+        return <MaintenanceTemplatePage />;
+      case "dinas-luar":
+        return <DinasLuarPage />;
+      // --- TAMBAHKAN CASE BARU DI SINI ---
+      case "asf-template":
+        return <AsfTemplatePage />;
+      case "spk-template":
+        return <SpkTemplatePage />;
       case "pengaturan":
         return <PengaturanPage />;
       default:
-        return <DashboardPage />;
+        return <DashboardPage setActivePage={setActivePage} />;
     }
   };
 
@@ -71,12 +99,11 @@ export default function Home() {
     <div className="flex h-screen bg-gray-50 font-sans">
       <aside className="w-64 bg-white border-r border-gray-200 flex flex-col">
         <div className="px-4 py-4 border-b border-gray-200">
-          {/* --- UKURAN GAMBAR DISESUAIKAN DI SINI --- */}
           <Image
             src="/Zetta-Loading.gif"
             alt="My Tools Logo"
-            width={500} // Lebar diperbesar kembali
-            height={40} // Tinggi disesuaikan
+            width={500}
+            height={40}
             priority
             unoptimized={true}
           />
@@ -103,6 +130,23 @@ export default function Home() {
               <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
             </svg>
           </SidebarLink>
+
+          <SidebarLink pageId="provisioning-report" title="Report Provisioning">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-5 w-5"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+              <path
+                fillRule="evenodd"
+                d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </SidebarLink>
+
           <SidebarLink pageId="format-pelanggan" title="Format Pelanggan">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -118,6 +162,71 @@ export default function Home() {
               />
             </svg>
           </SidebarLink>
+
+          <SidebarLink pageId="dismantle-template" title="Narasi Dismantle">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-5 w-5"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+              <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+            </svg>
+          </SidebarLink>
+
+          <SidebarLink pageId="maintenance-template" title="Report Maintenance">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-5 w-5"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fillRule="evenodd"
+                d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01-.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </SidebarLink>
+
+          <SidebarLink pageId="dinas-luar" title="Giat Dinas Luar">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-5 w-5"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+              <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H11a1 1 0 001-1v-5a1 1 0 00-1-1H6.05a2.5 2.5 0 01-4.9 0H1V5a1 1 0 00-1-1H.5a.5.5 0 010-1H3zM12 8a1 1 0 011-1h5a1 1 0 011 1v5a1 1 0 01-1 1h-5a1 1 0 01-1-1V8z" />
+            </svg>
+          </SidebarLink>
+
+          <SidebarLink pageId="asf-template" title="Template Kirim ASF">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-5 w-5"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+            </svg>
+          </SidebarLink>
+          <SidebarLink pageId="spk-template" title="Template Kirim SPK">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-5 w-5"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fillRule="evenodd"
+                d="M2.166 4.616A2.25 2.25 0 014.25 3h11.5A2.25 2.25 0 0118 5.25v1.44a2.251 2.251 0 01-1.155 1.958L14.75 9.5l1.095 1.848a2.251 2.251 0 011.155 1.958v1.44A2.25 2.25 0 0115.75 17H4.25A2.25 2.25 0 012 14.75v-1.44a2.251 2.251 0 011.155-1.958L5.25 9.5l-1.095-1.848A2.251 2.251 0 012 5.69V5.25a.556.556 0 01.166-.384zM12 6a1 1 0 100-2 1 1 0 000 2z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </SidebarLink>
+
           <SidebarLink pageId="caption-report" title="Caption Report">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -207,8 +316,8 @@ export default function Home() {
         </div>
       </aside>
 
-      <main className="flex-1 p-6 md:p-8 overflow-y-auto">
-        <div key={activePage} className="page-transition">
+      <main className="flex-1 flex flex-col">
+        <div key={activePage} className="page-transition flex-1 flex flex-col">
           {renderPage()}
         </div>
       </main>
