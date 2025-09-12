@@ -2,8 +2,7 @@
 
 import { NextResponse } from "next/server";
 import prisma from "../../../../lib/prisma";
-// Untuk keamanan password di masa depan, Anda perlu install bcryptjs
-// import bcrypt from 'bcryptjs';
+import bcrypt from "bcryptjs";
 
 export async function POST(request) {
   try {
@@ -20,15 +19,20 @@ export async function POST(request) {
       where: { email },
     });
 
-    // PENTING: Pengecekan password ini TIDAK AMAN untuk produksi.
-    // Ini hanya untuk development. Nanti kita harus menggantinya dengan bcrypt.
-    // const isPasswordValid = user && await bcrypt.compare(password, user.password);
-    const isPasswordValid = user && password === user.password;
-
-    if (!user || !isPasswordValid) {
+    if (!user) {
       return NextResponse.json(
         { message: "Email atau password salah." },
-        { status: 401 }
+        { status: 401 } // Unauthorized
+      );
+    }
+
+    // PENTING: Membandingkan password yang diinput dengan hash di database
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+
+    if (!isPasswordValid) {
+      return NextResponse.json(
+        { message: "Email atau password salah." },
+        { status: 401 } // Unauthorized
       );
     }
 

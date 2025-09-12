@@ -18,6 +18,8 @@ const ToolCard = ({ pageId, title, description, icon, setActivePage }) => (
   </button>
 );
 
+// --- PERUBAHAN DI SINI ---
+// Tambahkan { setActivePage } sebagai properti
 export default function DashboardPage({ setActivePage }) {
   const tools = [
     {
@@ -84,17 +86,20 @@ export default function DashboardPage({ setActivePage }) {
         </svg>
       ),
     },
-    // Tambahkan kartu untuk tools lain di sini
   ];
 
   return (
     <>
-      {/* --- PERBAIKAN: Header dipindahkan ke sini --- */}
       <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 flex-shrink-0">
         <h2 className="text-xl font-semibold text-gray-700">
           Dashboard Aplikasi
         </h2>
-        <button className="bg-gray-800 text-white font-semibold py-2 px-4 rounded-md hover:bg-gray-700 transition">
+        {/* --- PERUBAHAN DI SINI --- */}
+        {/* Tambahkan onClick untuk mengubah halaman ke 'login' */}
+        <button
+          onClick={() => setActivePage("login")}
+          className="bg-gray-800 text-white font-semibold py-2 px-4 rounded-md hover:bg-gray-700 transition"
+        >
           Login Admin
         </button>
       </header>
